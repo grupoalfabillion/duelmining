@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Home, Gamepad2, Wallet, Menu, Trophy } from 'lucide-react';
+import { Home, Gamepad2, Wallet, Menu, Cpu } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { NEON_GREEN, NEON_PINK, PURPLE_PRIMARY } from '../constants';
 
@@ -13,8 +13,8 @@ export const BottomNav = () => {
        if (activeGame.gameType === 'HASH') setCurrentView('game-hash');
        else setCurrentView(activeGame.mode === 'SOLO' ? 'game-solo' : 'game-pvp');
     } else {
-       // Caso contrário vai para o lobby
-       setCurrentView('lobby');
+       // Caso contrário vai para o Arcade (Hub de Jogos)
+       setCurrentView('arcade');
     }
   };
 
@@ -33,13 +33,13 @@ export const BottomNav = () => {
     );
   };
 
-  const isGameRoute = currentView === 'lobby' || currentView.startsWith('game-');
+  const isGameRoute = currentView.startsWith('game-');
 
   return (
     <nav className="fixed bottom-0 left-0 w-full h-20 bg-[#18181b]/95 backdrop-blur-xl border-t border-white/10 flex items-center justify-center z-50 pb-safe">
       <div className="flex w-full max-w-md mx-auto h-full justify-between items-center px-2 relative">
         <NavItem id="home" icon={Home} label="Home" />
-        <NavItem id="arcade" icon={Trophy} label="Arcade" />
+        <NavItem id="mining" icon={Cpu} label="Mining" />
         
         <div className="relative -top-6">
           <button 

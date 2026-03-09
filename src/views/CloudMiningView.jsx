@@ -11,17 +11,41 @@ import { NEON_GREEN, NEON_PINK } from '../constants';
 export const CloudMiningView = () => {
   const { appState, setAppState, addTransaction, addNotification, setCurrentView } = useGame();
   const { triggerEffect } = useGameAudio();
+  const [renderTrigger, setRenderTrigger] = useState(0); // Estado para forçar atualização visual
   const [cycleTime, setCycleTime] = useState(180); // 3 minutos para próximo ciclo visual
 
-  // Timer do ciclo
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCycleTime(prev => (prev > 0 ? prev - 1 : 180));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  // Recuperar ou definir o timestamp do próximo ciclo
+  const getNextCycle = () => {
+    const saved = localStorage.getItem('mining_next_cycle');
+    if (saved && parseInt(saved) > Date.now()) {
+      return parseInt(saved);
+    }
+    const next = Date.now() + 180000; // 3 minutos
+    localStorage.setItem('mining_next_cycle', next.toString());
+    return next;
+  };
 
-  // Configuração atualizada das Rigs
+  const [targetTime, setTargetTime] = useState(getNextCycle);
+
+  // Efeito para salvar estado periodicamente e atualizar timer
+  useEffect(() => {
+     const interval = setInterval(() => {
+        setRenderTrigger(prev => prev + 1);
+        
+        const now = Date.now();
+        let remaining = Math.ceil((targetTime - now) / 1000);
+        
+        if (remaining <= 0) {
+           const next = now + 180000;
+           localStorage.setItem('mining_next_cycle', next.toString());
+           setTargetTime(next);
+           remaining = 180;
+        }
+        
+        setCycleTime(remaining);
+     }, 1000);
+     return () => clearInterval(interval);
+  }, [targetTime]);
   const shopRigs = [
     { 
       id: 'rig_basic', 
@@ -69,7 +93,9 @@ export const CloudMiningView = () => {
      const now = Date.now();
      const lastUpdate = new Date(machine.lastUpdate || machine.boughtAt).getTime();
      const hoursSince = (now - lastUpdate) / (1000 * 60 * 60);
-     if (hoursSince < 0.1) return machine.unclaimed || 0;
+     // Removida a verificação de tempo mínimo para contagem contínua
+     // if (hoursSince < 0.001) return machine.unclaimed || 0; 
+     
      const variability = 1 + (Math.sin(now / 100000) * 0.2); 
      const currentRate = machine.baseHashRate * variability;
      const produced = (currentRate / 24) * hoursSince;
@@ -77,14 +103,17 @@ export const CloudMiningView = () => {
      return (machine.unclaimed || 0) + Math.min(produced, remainingCap);
   };
 
-  const totalPending = activeMachines.reduce((acc, m) => acc + calculatePending(m), 0);
-
-  // Atualizar o estado visual periodicamente
-  const [renderTrigger, setRenderTrigger] = useState(0);
-  useEffect(() => {
-     const interval = setInterval(() => setRenderTrigger(prev => prev + 1), 5000);
-     return () => clearInterval(interval);
-  }, []);
+  const totalPending = activeMachines.reduce((acc, m) => {
+      // Recalcular pendente baseado no tempo real
+      const now = Date.now();
+      const lastUpdate = new Date(m.lastUpdate || m.boughtAt).getTime();
+      const hoursSince = (now - lastUpdate) / (1000 * 60 * 60);
+      const variability = 1 + (Math.sin(now / 100000) * 0.2);
+      const currentRate = m.baseHashRate * variability;
+      const produced = (currentRate / 24) * hoursSince;
+      const remainingCap = m.maxPayout - m.totalMined - (m.unclaimed || 0);
+      return acc + (m.unclaimed || 0) + Math.min(produced, remainingCap);
+  }, 0);
 
   const handleBuyRig = (rig) => {
      if (appState.wallet.mph < rig.cost) return alert("Saldo MPH insuficiente!");

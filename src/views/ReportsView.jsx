@@ -16,8 +16,8 @@ export const ReportsView = () => {
       <SubHeader title="Relatórios e Histórico" onBack={() => setCurrentView('menu')} />
 
       <div className="flex bg-black/40 p-1 rounded-xl mb-4 border border-white/5">
-         <button className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${reportTab === 'stats' ? 'bg-[#27272a] text-white' : 'text-gray-500'}`} onClick={() => setReportTab('stats')}>Estatísticas</button>
-         <button className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${reportTab === 'history' ? 'bg-[#27272a] text-white' : 'text-gray-500'}`} onClick={() => setReportTab('history')}>Últimas Partidas</button>
+         <button className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${reportTab === 'stats' ? 'bg-[#27272a] text-[#39ff14]' : 'text-gray-500'}`} onClick={() => setReportTab('stats')}>Estatísticas</button>
+         <button className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${reportTab === 'history' ? 'bg-[#27272a] text-[#39ff14]' : 'text-gray-500'}`} onClick={() => setReportTab('history')}>Últimas Partidas</button>
       </div>
 
       {reportTab === 'stats' && (

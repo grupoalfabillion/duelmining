@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Trophy, Calendar, Users, ArrowRight, Medal, Crown, Heart, Globe, Play } from 'lucide-react';
+import { Trophy, Calendar, Users, ArrowRight, Medal, Crown, Heart, Globe, Play, Gamepad2 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { NEON_PINK, NEON_GREEN } from '../constants';
 import { useGameAudio } from '../hooks/useGameAudio';
+import { LobbyView } from './LobbyView';
 
 export const ArcadeView = () => {
     const { appState, setCurrentView, addTransaction } = useGame();
     const { t } = useTranslation();
     const { triggerEffect } = useGameAudio();
-    const [activeTab, setActiveTab] = useState('rankings'); // 'rankings' or 'tournaments'
+    const [activeTab, setActiveTab] = useState('lobby'); // 'lobby', 'rankings', 'tournaments'
 
     // Mock Data (In a real app, this would come from context or API)
     const rankings = {
@@ -64,8 +65,8 @@ export const ArcadeView = () => {
             {/* Navigation Tabs */}
             <div className="flex justify-center gap-2 mb-6 bg-[#18181b] p-1 rounded-xl border border-white/10">
                 <button 
-                    onClick={() => { triggerEffect('click'); setCurrentView('lobby'); }}
-                    className="flex-1 py-2 text-xs font-bold rounded-lg text-gray-400 hover:text-white transition-colors"
+                    onClick={() => { triggerEffect('click'); setActiveTab('lobby'); }}
+                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'lobby' ? 'bg-[#27272a] text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
                 >
                     {t('lobby')}
                 </button>
@@ -84,6 +85,10 @@ export const ArcadeView = () => {
             </div>
 
             {/* Content Area */}
+            {activeTab === 'lobby' && (
+                <LobbyView />
+            )}
+
             {activeTab === 'rankings' && (
                 <div className="space-y-6">
                     <PvpRankings rankings={rankings} t={t} />

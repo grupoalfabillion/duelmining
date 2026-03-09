@@ -44,11 +44,27 @@ export const useGameAudio = () => {
 
   useEffect(() => {
     // Preload sounds
-    loadAudio('click', '/assets/sounds/click.mp3');
-    loadAudio('punch', '/assets/sounds/punch.mp3');
-    loadAudio('victory', '/assets/sounds/victory.mp3');
-    loadAudio('defeat', '/assets/sounds/defeat.mp3');
-    loadAudio('bgm', '/assets/sounds/bgm.mp3');
+    // NOTA: Em produção (Vite), os assets na pasta public são servidos na raiz
+    // O erro 404 ocorre porque o caminho '/assets/sounds/...' pode não estar correto se o base URL mudar
+    // Mas localmente deveria funcionar. O problema pode ser que o browser tenta carregar antes do servidor estar pronto
+    // ou o caminho relativo vs absoluto.
+    const sounds = [
+      { key: 'click', path: '/assets/sounds/click.mp3' },
+      { key: 'punch', path: '/assets/sounds/punch.mp3' },
+      { key: 'victory', path: '/assets/sounds/victory.mp3' },
+      { key: 'defeat', path: '/assets/sounds/defeat.mp3' },
+      { key: 'bgm', path: '/assets/sounds/bgm.mp3' }
+    ];
+
+    sounds.forEach(s => {
+       if (!audioCache.current[s.key]) {
+          const audio = new Audio(s.path);
+          audio.preload = 'auto';
+          // Adicionar listener de erro para debug
+          audio.onerror = (e) => console.warn(`Falha ao carregar áudio: ${s.path}`, e);
+          audioCache.current[s.key] = audio;
+       }
+    });
   }, []);
 
   // Inicializar AudioContext (Lazy load na primeira interação se possível)

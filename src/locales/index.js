@@ -13,7 +13,7 @@ export const translations = {
 };
 
 export const getTranslation = (lang, key) => {
-  const dict = translations[lang] || translations['pt-BR'];
+  const dict = translations[lang] || translations['pt-PT'];
   const keys = key.split('.');
   let value = dict;
   

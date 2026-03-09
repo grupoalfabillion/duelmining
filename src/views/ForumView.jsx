@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, MessageSquare, Send, Plus, User, Clock, ChevronRight } from 'lucide-react';
+import { Heart, MessageSquare, Send, Plus, User, Clock, ChevronRight, Share2, Swords, ThumbsUp, ThumbsDown, Flag } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { formatTimeAgo } from '../utils';
 import { SubHeader } from '../components/SubHeader';
@@ -24,9 +24,11 @@ export const ForumView = () => {
       title: newTopicTitle,
       author: appState.profile.username,
       avatarSeed: appState.profile.username,
+      country: 'BR', // Default or from profile
       time: new Date().toISOString(),
       content: newTopicContent,
       likes: 0,
+      dislikes: 0,
       comments: [],
       category: "General"
     };
@@ -65,16 +67,29 @@ export const ForumView = () => {
     addNotification(t('forum.comment_success'), 'SYSTEM');
   };
 
-  const handleLike = (e, topicId) => {
+  const handleReaction = (e, topicId, type) => {
     e.stopPropagation();
     setAppState(prev => ({
       ...prev,
-      forum: prev.forum.map(t => t.id === topicId ? { ...t, likes: t.likes + 1 } : t)
+      forum: prev.forum.map(t => {
+          if (t.id === topicId) {
+              if (type === 'like') return { ...t, likes: (t.likes || 0) + 1 };
+              if (type === 'dislike') return { ...t, dislikes: (t.dislikes || 0) + 1 };
+          }
+          return t;
+      })
     }));
     
     if (selectedTopic && selectedTopic.id === topicId) {
-      setSelectedTopic(prev => ({ ...prev, likes: prev.likes + 1 }));
+      if (type === 'like') setSelectedTopic(prev => ({ ...prev, likes: (prev.likes || 0) + 1 }));
+      if (type === 'dislike') setSelectedTopic(prev => ({ ...prev, dislikes: (prev.dislikes || 0) + 1 }));
     }
+  };
+
+  const handleChallenge = (e, user) => {
+      e.stopPropagation();
+      alert(`Desafio enviado para ${user}!`);
+      // Logic to start PVP or send notification
   };
 
   const getTopicData = (topic) => {
@@ -84,9 +99,11 @@ export const ForumView = () => {
       title: topic.title || topic.text?.substring(0, 50) + (topic.text?.length > 50 ? '...' : '') || 'Sem título',
       content: topic.content || topic.text || '',
       author: topic.author || topic.user || 'Anon',
+      country: topic.country || 'BR',
       avatarSeed: topic.avatarSeed || topic.user || 'Anon',
       time: topic.time,
       likes: topic.likes || 0,
+      dislikes: topic.dislikes || 0,
       comments: topic.comments || []
     };
   };
@@ -95,7 +112,7 @@ export const ForumView = () => {
 
   const renderTopicList = () => (
     <div className="space-y-4 animate-in fade-in">
-      <SubHeader title={t('forum.title')} onBack={() => setCurrentView('home')} />
+      <SubHeader title="Fórum da Comunidade" onBack={() => setCurrentView('home')} />
       
       <button 
         onClick={() => setView('create')}
@@ -115,31 +132,50 @@ export const ForumView = () => {
               className="bg-[#18181b] p-4 rounded-xl border border-white/5 active:bg-white/5 transition-colors cursor-pointer group"
             >
               <div className="flex justify-between items-start mb-2">
-                <h3 className="font-bold text-white group-hover:text-purple-400 transition-colors line-clamp-1">{topic.title}</h3>
-                <span className="text-[10px] text-gray-500 whitespace-nowrap ml-2">{formatTimeAgo(topic.time)}</span>
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-gray-700 overflow-hidden border border-white/10">
+                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${topic.avatarSeed}`} alt="Avatar" />
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-1">
+                            <span className="font-bold text-sm text-white">{topic.author}</span>
+                            <img src={`https://flagcdn.com/w20/${topic.country.toLowerCase()}.png`} className="w-4 h-3 rounded-[2px]" alt={topic.country} />
+                        </div>
+                        <span className="text-[10px] text-gray-500">{formatTimeAgo(topic.time)}</span>
+                    </div>
+                </div>
+                {topic.author !== appState.profile.username && (
+                    <button 
+                        onClick={(e) => handleChallenge(e, topic.author)}
+                        className="bg-red-500/10 hover:bg-red-500/20 text-red-500 px-2 py-1 rounded text-[10px] font-bold border border-red-500/30 flex items-center gap-1"
+                    >
+                        <Swords size={12} /> DUELO
+                    </button>
+                )}
               </div>
               
+              <h3 className="font-bold text-white group-hover:text-purple-400 transition-colors line-clamp-1 mb-1">{topic.title}</h3>
               <p className="text-xs text-gray-400 line-clamp-2 mb-3">{topic.content}</p>
               
-              <div className="flex justify-between items-center text-xs text-gray-500">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-full bg-gray-700 overflow-hidden">
-                    <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${topic.avatarSeed}`} alt="Avatar" />
-                  </div>
-                  <span>{topic.author}</span>
-                </div>
-                
+              <div className="flex justify-between items-center text-xs text-gray-500 border-t border-white/5 pt-3">
                 <div className="flex gap-4">
+                  <button 
+                    onClick={(e) => handleReaction(e, topic.id, 'like')}
+                    className="flex items-center gap-1 hover:text-green-400 transition-colors"
+                  >
+                    <ThumbsUp size={14} /> {topic.likes}
+                  </button>
+                  <button 
+                    onClick={(e) => handleReaction(e, topic.id, 'dislike')}
+                    className="flex items-center gap-1 hover:text-red-400 transition-colors"
+                  >
+                    <ThumbsDown size={14} /> {topic.dislikes}
+                  </button>
                   <span className="flex items-center gap-1">
                     <MessageSquare size={14} /> {topic.comments.length}
                   </span>
-                  <button 
-                    onClick={(e) => handleLike(e, topic.id)}
-                    className="flex items-center gap-1 hover:text-pink-500 transition-colors"
-                  >
-                    <Heart size={14} /> {topic.likes}
-                  </button>
                 </div>
+                <button className="hover:text-white transition-colors"><Share2 size={14}/></button>
               </div>
             </div>
           );

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Gift, ChevronRight, Zap, Shield, Cpu, Target, ShoppingCart, MessageSquare } from 'lucide-react';
+import { Gift, ChevronRight, Zap, Shield, Cpu, Target, ShoppingCart, MessageSquare, Gamepad2 } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { useGameAudio } from '../hooks/useGameAudio';
 import { useTranslation } from '../hooks/useTranslation';
@@ -68,22 +68,22 @@ export const HomeView = () => {
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => setCurrentView('lobby')} className="bg-[#18181b] border border-white/5 rounded-2xl p-4 text-left hover:border-[#ff00ff]/50 transition-colors">
-          <Zap size={24} className="text-yellow-400 mb-2" />
-          <h3 className="font-bold text-sm">{t('home.solo_mode')}</h3>
-          <p className="text-[10px] text-gray-400">{t('home.solo_desc')}</p>
+        <button onClick={() => setCurrentView('mining')} className="bg-[#18181b] border border-white/5 rounded-2xl p-4 text-left hover:border-blue-500/50 transition-colors">
+          <Cpu size={24} className="text-blue-400 mb-2" />
+          <h3 className="font-bold text-sm">{t('home.cloud_mining')}</h3>
+          <p className="text-[10px] text-gray-400">Mineração Passiva</p>
         </button>
-        <button onClick={() => setCurrentView('lobby')} className="bg-[#18181b] border border-white/5 rounded-2xl p-4 text-left hover:border-[#ff00ff]/50 transition-colors">
-          <Shield size={24} className="text-red-400 mb-2" />
-          <h3 className="font-bold text-sm">{t('home.pvp_mode')}</h3>
-          <p className="text-[10px] text-gray-400">{t('home.pvp_desc')}</p>
+        <button onClick={() => setCurrentView('arcade')} className="bg-[#18181b] border border-white/5 rounded-2xl p-4 text-left hover:border-pink-500/50 transition-colors">
+          <Gamepad2 size={24} className="text-pink-500 mb-2" />
+          <h3 className="font-bold text-sm">ARCADE</h3>
+          <p className="text-[10px] text-gray-400">Hub de Jogos</p>
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-         <button onClick={() => setCurrentView('mining')} className="bg-gradient-to-br from-blue-900/40 to-[#18181b] border border-blue-500/30 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 hover:border-blue-400 transition-all shadow-[0_0_15px_rgba(59,130,246,0.05)]">
-            <Cpu size={24} className="text-blue-400" />
-            <span className="text-[10px] font-bold text-center">{t('home.cloud_mining')}</span>
+         <button onClick={() => setCurrentView('support')} className="bg-gradient-to-br from-blue-900/40 to-[#18181b] border border-blue-500/30 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 hover:border-blue-400 transition-all shadow-[0_0_15px_rgba(59,130,246,0.05)]">
+            <Shield size={24} className="text-blue-400" />
+            <span className="text-[10px] font-bold text-center">Suporte Online</span>
          </button>
          <button onClick={() => setCurrentView('quests')} className="bg-gradient-to-br from-green-900/40 to-[#18181b] border border-green-500/30 rounded-2xl p-3 flex flex-col items-center justify-center gap-2 hover:border-green-400 transition-all shadow-[0_0_15px_rgba(57,255,20,0.05)]">
             <Target size={24} className="text-[#39ff14]" />

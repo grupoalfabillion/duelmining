@@ -12,7 +12,7 @@ export const GameProvider = ({ children }) => {
     // Detectar idioma do navegador se não houver preferência salva
     if (!saved.settings.language) {
       const browserLang = navigator.language;
-      if (browserLang.startsWith('pt')) saved.settings.language = 'pt-BR';
+      if (browserLang.startsWith('pt')) saved.settings.language = 'pt-PT';
       else if (browserLang.startsWith('es')) saved.settings.language = 'es-ES';
       else saved.settings.language = 'en-US';
     }
