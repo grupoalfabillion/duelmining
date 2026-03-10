@@ -472,18 +472,48 @@ export const HashHarvestGame = React.memo(({ onGameOver, betAmount, playerChar, 
 
                 {/* Tela de Fim de Jogo */}
                 {gameState === 'finished' && (
-                    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50 backdrop-blur-sm">
-                        <Trophy size={48} className="text-yellow-400 mb-4 animate-bounce" />
-                        <h2 className="text-2xl font-bold text-white mb-2">FIM DE JOGO!</h2>
-                        <p className="text-gray-300 mb-4">Calculando resultados...</p>
+                    <div className="absolute inset-0 bg-black/90 flex flex-col items-center justify-center z-50 backdrop-blur-sm animate-in zoom-in-95 duration-300">
+                        {score.player > score.bot ? (
+                            <Trophy size={64} className="text-yellow-400 mb-4 animate-bounce" />
+                        ) : score.player < score.bot ? (
+                            <div className="text-6xl mb-4">💀</div>
+                        ) : (
+                            <div className="text-6xl mb-4">🤝</div>
+                        )}
+                        
+                        <h2 className={`text-3xl font-black mb-2 uppercase tracking-widest ${score.player > score.bot ? 'text-yellow-400' : score.player < score.bot ? 'text-red-500' : 'text-blue-400'}`}>
+                            {score.player > score.bot ? 'VITÓRIA!' : score.player < score.bot ? 'DERROTA' : 'EMPATE'}
+                        </h2>
+                        
+                        <div className="flex gap-8 mb-6">
+                            <div className="text-center">
+                                <p className="text-xs text-gray-500 uppercase font-bold">Você</p>
+                                <p className="text-2xl font-black text-white">{score.player}</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-xs text-gray-500 uppercase font-bold">Rival</p>
+                                <p className="text-2xl font-black text-white">{score.bot}</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/5 p-4 rounded-xl border border-white/10 mb-6 text-center w-64">
+                            <p className="text-xs text-gray-400 mb-1">Resultado da Aposta</p>
+                            {score.player > score.bot ? (
+                                <p className="text-xl font-mono font-bold text-green-400">+{((betAmount || 0) * 1.7).toFixed(0)} MPH</p>
+                            ) : score.player < score.bot ? (
+                                <p className="text-xl font-mono font-bold text-red-500">-{betAmount || 0} MPH</p>
+                            ) : (
+                                <p className="text-xl font-mono font-bold text-blue-400">+{((betAmount || 0) * 0.85).toFixed(0)} MPH</p>
+                            )}
+                        </div>
+
                         <button 
                             onClick={() => {
-                                console.log("Clicou em VER RESULTADO");
                                 if (onGameOver) onGameOver(score);
                             }}
-                            className="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform active:scale-95 cursor-pointer z-50 pointer-events-auto"
+                            className={`font-bold py-3 px-8 rounded-full shadow-lg transition-transform active:scale-95 cursor-pointer z-50 pointer-events-auto flex items-center gap-2 ${score.player > score.bot ? 'bg-yellow-500 text-black hover:bg-yellow-400' : 'bg-white/10 text-white hover:bg-white/20'}`}
                         >
-                            VER RESULTADO
+                            VOLTAR AO LOBBY
                         </button>
                     </div>
                 )}

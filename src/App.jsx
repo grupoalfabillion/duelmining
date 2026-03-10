@@ -25,7 +25,7 @@ import { useGame, GameProvider } from './context/GameContext';
 import { GAME_FEE_PERCENT } from './constants';
 
 const MainContent = () => {
-  const { currentView, activeGame, setAppState, addTransaction, addNotification, addMatchHistory, updateQuestProgress, setCurrentView } = useGame();
+  const { currentView, activeGame, setActiveGame, setAppState, addTransaction, addNotification, addMatchHistory, updateQuestProgress, setCurrentView } = useGame();
 
   const handleHashGameOver = (score) => {
     try {
@@ -33,30 +33,62 @@ const MainContent = () => {
         const bet = activeGame?.bet || 0;
         let prize = 0;
         let result = 'LOSS';
+        
+        const opponentName = activeGame?.opponent?.name || 'Rival';
 
         if (score.player > score.bot) {
+            // VITÓRIA
             result = 'WIN';
-            prize = bet * 2 * (1 - GAME_FEE_PERCENT);
-            addTransaction('WIN_PVP', prize, 'MPH');
-            setAppState(prev => ({ ...prev, stats: { ...prev.stats, pvpWins: prev.stats.pvpWins + 1, xp: (prev.stats.xp || 0) + 150 }}));
-            addNotification(`Vitória em Hash Harvest! Ganhaste ${prize.toFixed(2)} MPH e 150 XP.`, 'GAME');
-            addMatchHistory('PVP', 'WIN', bet, prize, activeGame?.opponent?.username);
+            prize = bet * 1.7; // Ganha 70% de lucro (exemplo)
+            
+            // Tocar som de vitória (já tratado no componente, mas reforçando lógica)
+            // addTransaction('WIN_PVP', prize, 'MPH'); -> Mover para depois do clique
+            
+            setAppState(prev => {
+                const newBalance = prev.wallet.mph + prize;
+                return { 
+                    ...prev, 
+                    wallet: { ...prev.wallet, mph: newBalance },
+                    stats: { ...prev.stats, pvpWins: (prev.stats.pvpWins || 0) + 1, xp: (prev.stats.xp || 0) + 150 }
+                };
+            });
+            
+            addNotification(`Vitória contra ${opponentName}! Ganhaste ${prize.toFixed(2)} MPH.`, 'GAME');
+            addMatchHistory('PVP', 'WIN', bet, prize, opponentName);
             updateQuestProgress('WIN_PVP', 1);
+
         } else if (score.player < score.bot) {
-            setAppState(prev => ({ ...prev, stats: { ...prev.stats, pvpLosses: prev.stats.pvpLosses + 1, xp: (prev.stats.xp || 0) + 20 }}));
-            addNotification(`Derrota em Hash Harvest. Perdeste ${bet.toFixed(2)} MPH.`, 'GAME');
-            addMatchHistory('PVP', 'LOSS', bet, 0, activeGame?.opponent?.username);
+            // DERROTA
+            result = 'LOSS';
+            // Sem prêmio
+            setAppState(prev => ({ 
+                ...prev, 
+                stats: { ...prev.stats, pvpLosses: (prev.stats.pvpLosses || 0) + 1, xp: (prev.stats.xp || 0) + 20 }
+            }));
+            
+            addNotification(`Derrota para ${opponentName}. Perdeste ${bet.toFixed(2)} MPH.`, 'GAME');
+            addMatchHistory('PVP', 'LOSS', bet, 0, opponentName);
+
         } else {
-            // Empate (Devolve aposta - taxa)
+            // EMPATE
             result = 'DRAW';
-            prize = bet * (1 - GAME_FEE_PERCENT); 
-            addTransaction('REFUND', prize, 'MPH');
-            addNotification(`Empate! Recebeste ${prize.toFixed(2)} MPH de volta.`, 'GAME');
-            addMatchHistory('PVP', 'DRAW', bet, prize, activeGame?.opponent?.username);
+            prize = bet * 0.85; // Devolve 85% (taxa de 15%)
+            
+            setAppState(prev => {
+                const newBalance = prev.wallet.mph + prize;
+                return { 
+                    ...prev, 
+                    wallet: { ...prev.wallet, mph: newBalance },
+                    stats: { ...prev.stats, xp: (prev.stats.xp || 0) + 50 }
+                };
+            });
+            
+            addNotification(`Empate com ${opponentName}. Reembolso de ${prize.toFixed(2)} MPH.`, 'GAME');
+            addMatchHistory('PVP', 'DRAW', bet, prize, opponentName);
         }
         
-        setActiveGame(prev => ({ ...prev, status: 'FINISHED' }));
-        setCurrentView('lobby');
+        setActiveGame(null); // Limpa jogo ativo
+        setCurrentView('lobby'); // Volta para o lobby
     } catch (error) {
         console.error("Erro ao finalizar jogo:", error);
         setActiveGame(null);

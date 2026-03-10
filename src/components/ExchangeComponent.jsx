@@ -13,6 +13,16 @@ export const ExchangeComponent = () => {
     const [amount, setAmount] = useState('');
     const [price, setPrice] = useState(appState.exchange?.currentPrice || 100);
 
+    // Force correction of exchange rate on mount if out of bounds
+    useEffect(() => {
+        if (appState.exchange?.currentPrice > 110) {
+            setAppState(prev => ({
+                ...prev,
+                exchange: { ...prev.exchange, currentPrice: 110 }
+            }));
+        }
+    }, []);
+
     // Mock Market Data Simulation
     useEffect(() => {
         const interval = setInterval(() => {
@@ -26,8 +36,11 @@ export const ExchangeComponent = () => {
             
             setAppState(prev => {
                 let newRate = (prev.exchange?.currentPrice || 100) + change;
-                // Limites: Max 220 MPH/$ (Floor price), Min 50 MPH/$ (Ceiling price)
-                if (newRate > 220) newRate = 220;
+                
+                // TRAVA DE SEGURANÇA (BACKEND LOGIC)
+                // O valor máximo de MPH por USD é 110 (Trava de desvalorização)
+                // O valor mínimo (valorização) é livre (definido aqui como 50 para evitar extremos na simulação)
+                if (newRate > 110) newRate = 110;
                 if (newRate < 50) newRate = 50; 
                 
                 return {

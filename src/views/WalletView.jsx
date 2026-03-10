@@ -16,6 +16,9 @@ export const WalletView = () => {
   const [vaultCurrency, setVaultCurrency] = useState('usd'); 
   const [vaultAction, setVaultAction] = useState('deposit'); 
 
+  // Use dynamic exchange rate from state, fallback to constant
+  const currentExchangeRate = appState.exchange?.currentPrice || USD_TO_MPH_RATE;
+
   const handleDeposit = () => {
     addTransaction('DEPOSIT', 500, 'USD');
     addNotification('Depósito de 500 USD efetuado com sucesso.', 'FINANCE');
@@ -32,19 +35,17 @@ export const WalletView = () => {
         if (val > appState.wallet.usd) return alert("Saldo USD insuficiente");
         fromCurrency = 'USD';
         toCurrency = 'MPH';
-        rate = USD_TO_MPH_RATE;
+        rate = currentExchangeRate;
         amountIn = -val;
-        // 1 USD = 100 MPH (Taxa 2%)
-        // Ex: 1 USD -> 100 MPH * 0.98 = 98 MPH
+        // 1 USD = RATE MPH (Taxa 2%)
         amountOut = val * rate * 0.98;
     } else {
         if (val > appState.wallet.mph) return alert("Saldo MPH insuficiente");
         fromCurrency = 'MPH';
         toCurrency = 'USD';
-        rate = 1 / USD_TO_MPH_RATE;
+        rate = 1 / currentExchangeRate;
         amountIn = -val;
-        // 100 MPH = 1 USD (Taxa 2%)
-        // Ex: 100 MPH -> 1 USD * 0.98 = 0.98 USD
+        // RATE MPH = 1 USD (Taxa 2%)
         amountOut = val * rate * 0.98;
     }
 
@@ -252,8 +253,8 @@ export const WalletView = () => {
           <span className="text-sm font-bold" style={{ color: NEON_GREEN }}>
             {swapAmount && !isNaN(parseFloat(swapAmount)) ? 
                 (swapDirection === 'USD_TO_MPH' 
-                    ? (parseFloat(swapAmount) * USD_TO_MPH_RATE * 0.98).toFixed(2) + ' MPH'
-                    : (parseFloat(swapAmount) / USD_TO_MPH_RATE * 0.98).toFixed(2) + ' USD')
+                    ? (parseFloat(swapAmount) * currentExchangeRate * 0.98).toFixed(2) + ' MPH'
+                    : (parseFloat(swapAmount) / currentExchangeRate * 0.98).toFixed(2) + ' USD')
             : '0.00'}
           </span>
         </div>

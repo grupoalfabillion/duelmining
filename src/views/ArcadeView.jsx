@@ -202,29 +202,34 @@ const PvpTournaments = ({ tournaments, t, onJoin }) => {
 
             <div className="grid gap-4">
                 {tournaments.list.map((tournament) => {
-                    const statusColors = {
-                        open: 'border-green-500 text-green-400 bg-green-500/10',
-                        live: 'border-red-500 text-red-400 bg-red-500/10 animate-pulse',
-                        upcoming: 'border-gray-500 text-gray-400 bg-gray-500/10'
+                    const statusConfig = {
+                        open: { 
+                            label: 'ABERTO', 
+                            color: 'text-green-400 border-green-500/30 bg-green-500/10',
+                            gradient: 'from-green-900/20 to-black',
+                            border: 'border-green-500/30'
+                        },
+                        live: { 
+                            label: 'AO VIVO', 
+                            color: 'text-red-400 border-red-500/30 bg-red-500/10 animate-pulse',
+                            gradient: 'from-red-900/20 to-black',
+                            border: 'border-red-500/30'
+                        },
+                        upcoming: { 
+                            label: 'EM BREVE', 
+                            color: 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10',
+                            gradient: 'from-yellow-900/20 to-black',
+                            border: 'border-yellow-500/30'
+                        }
                     };
 
-                    const bgGradients = {
-                        yellow: 'from-yellow-900/20 to-black',
-                        green: 'from-green-900/20 to-black',
-                        blue: 'from-blue-900/20 to-black'
-                    };
-
-                    const borderColors = {
-                        yellow: 'border-yellow-500/30',
-                        green: 'border-green-500/30',
-                        blue: 'border-blue-500/30'
-                    };
+                    const config = statusConfig[tournament.status] || statusConfig.upcoming;
 
                     return (
-                        <div key={tournament.id} className={`rounded-2xl border p-5 relative overflow-hidden bg-gradient-to-br ${bgGradients[tournament.color]} ${borderColors[tournament.color]}`}>
+                        <div key={tournament.id} className={`rounded-2xl border p-5 relative overflow-hidden bg-gradient-to-br ${config.gradient} ${config.border}`}>
                             <div className="absolute top-4 right-4">
-                                <span className={`text-[10px] font-bold px-2 py-1 rounded border ${statusColors[tournament.status]}`}>
-                                    {tournament.status === 'live' ? 'AO VIVO' : tournament.status === 'open' ? 'OPEN' : 'UPCOMING'}
+                                <span className={`text-[10px] font-bold px-2 py-1 rounded border ${config.color}`}>
+                                    {config.label}
                                 </span>
                             </div>
 
@@ -256,7 +261,7 @@ const PvpTournaments = ({ tournaments, t, onJoin }) => {
                                     onClick={() => onJoin(tournament)}
                                     className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-all ${tournament.status === 'open' ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-500/20' : 'bg-white/5 text-gray-500 cursor-not-allowed'}`}
                                 >
-                                    {tournament.status === 'open' ? 'PARTICIPAR' : 'FECHADO'} <ArrowRight size={14} />
+                                    {tournament.status === 'open' ? 'PARTICIPAR' : 'FECHADO'} {tournament.status === 'open' && <ArrowRight size={14} />}
                                 </button>
                             </div>
                         </div>

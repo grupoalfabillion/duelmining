@@ -109,6 +109,14 @@ export const GameBoard = ({ mode }) => {
      return 'bg-[#18181b] border border-white/5'; 
   };
 
+  useEffect(() => {
+    // Preload boom sound for PVP
+    if (mode === 'PVP') {
+        const audio = new Audio('/assets/sounds/boom.mp3');
+        audio.preload = 'auto';
+    }
+  }, [mode]);
+
   const handleCellClick = (id, isBotMove = false) => {
     if (status !== 'PLAYING') return;
     
@@ -164,7 +172,11 @@ export const GameBoard = ({ mode }) => {
       let nextTurn = turn;
 
       if (cell.isMine) {
-        triggerEffect('boom');
+        // Tocar som de explosão específico (boom.mp3) no PVP
+        const boomAudio = new Audio('/assets/sounds/boom.mp3');
+        boomAudio.volume = 1.0; // Aumentado para 100%
+        boomAudio.play().catch(e => console.warn("Erro ao tocar boom.mp3", e));
+        
         newScores[turn] += 1;
       } else {
         triggerEffect('click');

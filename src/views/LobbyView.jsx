@@ -90,13 +90,14 @@ export const LobbyView = () => {
        
        // Simulate matching delay
        setTimeout(() => {
+          // Force match found for public games
           // Logic: High bets or random chance -> No match found -> Open Book
-          const randomChance = Math.random();
+          // const randomChance = Math.random();
           // If bet is high (>1000) or random 30% chance -> No match immediately
-          if (bet > 1000 || randomChance > 0.7) {
-              setIsMatching(false);
-              createRoom();
-          } else {
+          // if (bet > 1000 || randomChance > 0.7) {
+          //    setIsMatching(false);
+          //    createRoom();
+          // } else {
               // Match Found Logic
               setMatchFound(true);
               triggerEffect('win'); 
@@ -135,7 +136,7 @@ export const LobbyView = () => {
                 setActiveGame(gameConfig);
                 setCurrentView(selectedGame === 'HASH' ? `game-hash` : `game-pvp`);
               }, 1500); 
-          }
+          // }
        }, 3000); 
     } else {
        // Solo Mode Logic (Unchanged)
